@@ -10,8 +10,11 @@ _DB_PATH = None
 def get_connection():
     global _DB_PATH
     if not _DB_PATH:
-        base_dir = os.path.abspath(os.path.dirname(__file__))
-        inst_dir = os.path.join(base_dir, 'instance')
+        if os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+            inst_dir = '/tmp/instance'
+        else:
+            base_dir = os.path.abspath(os.path.dirname(__file__))
+            inst_dir = os.path.join(base_dir, 'instance')
         os.makedirs(inst_dir, exist_ok=True)
         _DB_PATH = os.path.join(inst_dir, 'smartcity.db')
     conn = sqlite3.connect(_DB_PATH, timeout=10.0)

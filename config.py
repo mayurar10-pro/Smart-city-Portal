@@ -7,11 +7,21 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'smartcity-connect-super-secure-key-2026')
     
-    # Instance folder path
-    INSTANCE_DIR = os.path.join(BASE_DIR, 'instance')
-    os.makedirs(INSTANCE_DIR, exist_ok=True)
+    # Check if running in serverless environment like Vercel
+    IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME'))
     
-    # Database URI using Flask-SQLAlchemy
+    # Instance and upload folder paths (writable in serverless)
+    if IS_VERCEL:
+        INSTANCE_DIR = '/tmp/instance'
+        UPLOAD_FOLDER = '/tmp/uploads'
+    else:
+        INSTANCE_DIR = os.path.join(BASE_DIR, 'instance')
+        UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+        
+    os.makedirs(INSTANCE_DIR, exist_ok=True)
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    
+    # Database URI using SQLite
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         'DATABASE_URL', 
         f"sqlite:///{os.path.join(INSTANCE_DIR, 'smartcity.db')}"
@@ -19,8 +29,6 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # File upload settings
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 16 * 1024 * 1024)) # 16MB
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
     
