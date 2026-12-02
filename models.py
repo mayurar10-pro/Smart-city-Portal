@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import datetime
+import tempfile
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -11,7 +12,7 @@ def get_connection():
     global _DB_PATH
     if not _DB_PATH:
         if os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
-            inst_dir = '/tmp/instance'
+            inst_dir = os.path.join(tempfile.gettempdir(), 'smartcity_instance')
         else:
             base_dir = os.path.abspath(os.path.dirname(__file__))
             inst_dir = os.path.join(base_dir, 'instance')

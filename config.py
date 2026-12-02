@@ -1,4 +1,5 @@
 import os
+import tempfile
 from dotenv import load_dotenv
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -12,8 +13,9 @@ class Config:
     
     # Instance and upload folder paths (writable in serverless)
     if IS_VERCEL:
-        INSTANCE_DIR = '/tmp/instance'
-        UPLOAD_FOLDER = '/tmp/uploads'
+        _tmp_root = tempfile.gettempdir()
+        INSTANCE_DIR = os.path.join(_tmp_root, 'smartcity_instance')
+        UPLOAD_FOLDER = os.path.join(_tmp_root, 'smartcity_uploads')
     else:
         INSTANCE_DIR = os.path.join(BASE_DIR, 'instance')
         UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
