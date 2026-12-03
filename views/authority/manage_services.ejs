@@ -1,0 +1,195 @@
+<%- include('../partials/header', { pageTitle: 'Manage Services & Facilities – SmartCity Connect Authority' }) %>
+<%- include('../partials/admin_shell_start', {
+  adminActive: 'services',
+  adminBreadcrumb: 'Services & Facilities',
+  adminHeading: 'Municipal Services Directory Manager',
+  adminActionHref: '/authority/announcements',
+  adminActionIcon: 'fa-bullhorn',
+  adminActionLabel: 'Announcements Portal'
+}) %>
+
+  <!-- Services Management -->
+  <div class="card mb-4">
+    <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="h6 fw-bold mb-0 text-dark">City Service Facilities &amp; Corridors (<span class="font-monospace"><%= services.length %></span>)</h5>
+      <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addFacilityModal">
+        <i class="fa-solid fa-plus me-1"></i> Add Service Facility
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Portfolio</th>
+            <th>Facility / Corridor Name</th>
+            <th>Address</th>
+            <th>Helpline</th>
+            <th>Operating Hours</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% services.forEach(function(s) { %>
+          <tr>
+            <td><span class="small fw-semibold text-dark"><%= s.category %></span></td>
+            <td class="fw-semibold text-dark"><%= s.service_name %></td>
+            <td class="small text-muted"><%= s.address %></td>
+            <td class="small font-monospace"><%= s.contact || 'N/A' %></td>
+            <td class="small"><%= s.operating_hours || 'Regular' %></td>
+            <td class="text-end">
+              <form action="/authority/service/delete/<%= s.service_id %>" method="POST" onsubmit="return confirm('Delete this facility record?');" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Announcements Summary -->
+  <div class="card">
+    <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="h6 fw-bold mb-0 text-dark">Published Announcements (<span class="font-monospace"><%= announcements.length %></span>)</h5>
+      <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addAnnouncementModal">
+        <i class="fa-solid fa-plus me-1"></i> Post Announcement
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Title</th>
+            <th>Affected Area</th>
+            <th>Content</th>
+            <th>Published</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% announcements.forEach(function(ann) { %>
+          <tr>
+            <td class="small fw-semibold text-dark"><%= ann.category %></td>
+            <td class="fw-semibold text-dark"><%= ann.title %></td>
+            <td class="small text-muted"><%= ann.affected_area || 'Citywide' %></td>
+            <td class="small text-muted text-truncate" style="max-width: 280px;"><%= ann.description %></td>
+            <td class="small font-monospace"><%= formatDate(ann.created_at, 'YYYY-MM-DD') %></td>
+            <td class="text-end">
+              <form action="/authority/announcement/delete/<%= ann.announcement_id %>" method="POST" onsubmit="return confirm('Delete this announcement?');" class="d-inline">
+                <input type="hidden" name="redirect_to" value="/authority/services">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<!-- Modal: Add Facility -->
+<div class="modal fade" id="addFacilityModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form action="/authority/service/add" method="POST">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">Add Service Facility</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Service Category *</label>
+              <select name="category" class="form-select" required>
+                <option value="Waste Management">Waste Management</option>
+                <option value="Hospital Services">Hospital Services</option>
+                <option value="Road Management">Road Management</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Facility / Corridor Name *</label>
+              <input type="text" name="service_name" class="form-control" placeholder="e.g. Victoria Hospital" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Address / Street *</label>
+              <input type="text" name="address" class="form-control" required placeholder="Full street address">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Helpline / Contact</label>
+              <input type="text" name="contact" class="form-control" placeholder="e.g. 080-26701150">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Operating Hours</label>
+              <input type="text" name="operating_hours" class="form-control" placeholder="e.g. 24/7 or Daily 6 AM - 2 PM">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Details &amp; Description</label>
+              <textarea name="description" rows="2" class="form-control" placeholder="Key departments, road lanes, compaction equipment..."></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Latitude</label>
+              <input type="number" step="0.000001" name="latitude" class="form-control font-monospace" value="12.9716">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Longitude</label>
+              <input type="number" step="0.000001" name="longitude" class="form-control font-monospace" value="77.5946">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Facility</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Announcement -->
+<div class="modal fade" id="addAnnouncementModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/authority/announcement/add" method="POST">
+        <input type="hidden" name="redirect_to" value="/authority/services">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">Publish Announcement</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Title *</label>
+            <input type="text" name="title" class="form-control" required placeholder="e.g. Night Road Maintenance Work">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Service Category *</label>
+            <select name="category" class="form-select" required>
+              <option value="General">General Citywide Notice</option>
+              <option value="Waste Management">Waste Management</option>
+              <option value="Hospital Services">Hospital Services</option>
+              <option value="Road Management">Road Management</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Affected Ward / Area</label>
+            <input type="text" name="affected_area" class="form-control" placeholder="e.g. Indiranagar &amp; Koramangala Wards">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Announcement Body *</label>
+            <textarea name="description" rows="4" class="form-control" required placeholder="Write details for public advisory..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Bulletin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/admin_shell_end') %>
+<%- include('../partials/footer') %>

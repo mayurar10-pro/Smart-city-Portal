@@ -1,0 +1,135 @@
+<%- include('partials/header', { pageTitle: 'Interactive City Map – SmartCity Connect' }) %>
+
+<div class="sc-page-banner py-3">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-0"><i class="fa-solid fa-map-location-dot me-2"></i><span data-i18n="city_map">Interactive City Facilities Map</span></h1>
+      <small class="text-white-50">Explore waste processing centers, verified 24/7 hospitals, road maintenance corridors, and public complaints on Google Maps.</small>
+    </div>
+    <div class="d-flex gap-2">
+      <button id="btn-locate-user" class="btn btn-light btn-sm fw-semibold">
+        <i class="fa-solid fa-crosshairs me-1"></i> Locate Me
+      </button>
+      <% if (!is_authority) { %>
+      <a href="/report" class="btn btn-outline-light btn-sm">
+        <i class="fa-solid fa-circle-exclamation me-1"></i> Report an Issue
+      </a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid px-lg-4 py-3">
+  <!-- Map Place Search & Category Filter Controls -->
+  <div class="card mb-3 p-3">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-4">
+        <label class="form-label small fw-semibold text-muted mb-1">
+          <i class="fa-solid fa-magnifying-glass-location text-primary me-1"></i> Jump to Location
+        </label>
+        <div id="city-map-autocomplete"></div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="small fw-semibold text-muted me-1"><i class="fa-solid fa-filter me-1"></i> Filter Layers:</span>
+            <button class="btn btn-sm btn-outline-primary <%= active_category === 'all' ? 'active' : '' %> filter-pill" data-layer="all">All Layers</button>
+            <button class="btn btn-sm btn-outline-success <%= active_category === 'Waste Management' ? 'active' : '' %> filter-pill" data-layer="Waste Management">
+              <i class="fa-solid fa-recycle me-1"></i> <span data-i18n="waste_mgmt">Waste Management</span>
+            </button>
+            <button class="btn btn-sm btn-outline-danger <%= active_category === 'Hospital Services' ? 'active' : '' %> filter-pill" data-layer="Hospital Services">
+              <i class="fa-solid fa-hospital me-1"></i> <span data-i18n="hospital_services">Hospital Services</span>
+            </button>
+            <button class="btn btn-sm btn-outline-warning text-dark <%= active_category === 'Road Management' ? 'active' : '' %> filter-pill" data-layer="Road Management">
+              <i class="fa-solid fa-road me-1"></i> <span data-i18n="road_mgmt">Road Management</span>
+            </button>
+            <button class="btn btn-sm btn-outline-dark <%= active_category === 'complaints' ? 'active' : '' %> filter-pill" data-layer="complaints">
+              <i class="fa-solid fa-triangle-exclamation me-1"></i> Reported Complaints
+            </button>
+          </div>
+
+          <div class="sc-meta-line">
+            <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:#047857;"></span>Waste</span>
+            <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:#b91c1c;"></span>Hospitals</span>
+            <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:#b45309;"></span>Roads</span>
+            <span><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:#5b21b6;"></span>Complaints</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Google Map View -->
+  <div
+    id="full-map"
+    data-lat="<%= (typeof focusLat === 'number' && !Number.isNaN(focusLat)) ? focusLat : 12.9716 %>"
+    data-lng="<%= (typeof focusLng === 'number' && !Number.isNaN(focusLng)) ? focusLng : 77.5946 %>"
+    data-zoom="<%= (typeof focusLat === 'number' && !Number.isNaN(focusLat)) ? 15 : 12 %>"
+    data-category="<%= active_category || 'all' %>"
+    style="height: 620px; width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.08);"
+  ></div>
+
+  <!-- Smart Civic Service Finder (Gemini Maps Grounding) -->
+  <div id="map-smart-finder" class="card mt-4 overflow-hidden">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h5 class="h6 fw-bold mb-0 text-primary">
+          <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Smart Civic Service Finder (Google Maps Grounding)
+        </h5>
+        <small class="text-muted">Search live hospitals, emergency centers, or municipal waste hubs with verified Google Maps links.</small>
+      </div>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="map-finder-gps" data-finder-gps checked>
+        <label class="form-check-label small fw-semibold" for="map-finder-gps">Use my GPS location</label>
+      </div>
+    </div>
+    <div class="card-body p-4">
+      <form data-finder-form class="row g-2 mb-3">
+        <div class="col-md-3">
+          <select class="form-select" data-finder-category>
+            <option value="All">All Civic Sectors</option>
+            <option value="Hospital Services">Hospital Services</option>
+            <option value="Waste Management">Waste Management</option>
+            <option value="Road Management">Road Management</option>
+          </select>
+        </div>
+        <div class="col-md-7">
+          <input type="text" class="form-control" data-finder-input placeholder="e.g. nearest 24/7 emergency hospital or municipal dry waste center" required>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-primary fw-semibold" data-finder-submit>
+            <i class="fa-solid fa-sparkles me-1"></i> Find Services
+          </button>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center small">
+        <span class="text-muted fw-semibold">Quick Queries:</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-finder-preset="24/7 emergency hospitals and trauma centers near me" data-finder-preset-cat="Hospital Services">
+          <i class="fa-solid fa-hospital me-1"></i> Nearest 24/7 Hospitals
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-success" data-finder-preset="Municipal recycling and dry waste collection centers nearby" data-finder-preset-cat="Waste Management">
+          <i class="fa-solid fa-recycle me-1"></i> Waste &amp; Recycling Hubs
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-finder-preset="Main traffic junctions and road corridors nearby" data-finder-preset-cat="Road Management">
+          <i class="fa-solid fa-road me-1"></i> Major Road Corridors
+        </button>
+      </div>
+
+      <div data-finder-results class="mt-3 d-none"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/gemini-grounding.js"></script>
+<script src="/static/js/map.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.SmartCityGrounding) {
+    window.SmartCityGrounding.initServiceFinderWidget('map-smart-finder');
+  }
+});
+</script>
+
+<%- include('partials/footer') %>

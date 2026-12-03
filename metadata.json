@@ -1,0 +1,6 @@
+{
+  "name": "SmartCity Connect",
+  "description": "Smart City Information and Civic Issue Management Portal for waste management, verified healthcare, and road infrastructure.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,227 @@
+<%- include('../partials/header', { pageTitle: 'Manage Civic Complaints – SmartCity Connect Authority' }) %>
+<%- include('../partials/admin_shell_start', {
+  adminActive: 'complaints',
+  adminBreadcrumb: 'Complaints Queue',
+  adminHeading: 'Grievance Processing Console',
+  adminActionHref: '/authority/announcements',
+  adminActionIcon: 'fa-bullhorn',
+  adminActionLabel: 'Announcements Portal'
+}) %>
+
+  <!-- Search & Filter Controls -->
+  <div class="card mb-4 p-3">
+    <form method="GET" action="/authority/complaints" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input type="text" name="search" value="<%= search %>" class="form-control border-start-0" placeholder="Search Tracking ID, keyword, address...">
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <select name="category" class="form-select">
+          <option value="All" <%= active_category === 'All' ? 'selected' : '' %>>All Service Portfolios</option>
+          <option value="Waste Management" <%= active_category === 'Waste Management' ? 'selected' : '' %>>Waste Management</option>
+          <option value="Hospital Services" <%= active_category === 'Hospital Services' ? 'selected' : '' %>>Hospital Services</option>
+          <option value="Road Management" <%= active_category === 'Road Management' ? 'selected' : '' %>>Road Management</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <select name="status" class="form-select">
+          <option value="All" <%= active_status === 'All' ? 'selected' : '' %>>All Complaint Statuses</option>
+          <option value="Submitted" <%= active_status === 'Submitted' ? 'selected' : '' %>>Submitted</option>
+          <option value="Under Review" <%= active_status === 'Under Review' ? 'selected' : '' %>>Under Review</option>
+          <option value="Assigned" <%= active_status === 'Assigned' ? 'selected' : '' %>>Assigned</option>
+          <option value="In Progress" <%= active_status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+          <option value="Resolved" <%= active_status === 'Resolved' ? 'selected' : '' %>>Resolved</option>
+          <option value="Rejected" <%= active_status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+        <% if (search || active_category !== 'All' || active_status !== 'All') { %>
+        <a href="/authority/complaints" class="btn btn-outline-secondary">Reset</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+
+  <!-- Complaints Table -->
+  <div class="card">
+    <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+      <h6 class="fw-bold mb-0 text-dark">Grievances Found: <span class="font-monospace text-primary"><%= complaints.length %></span></h6>
+      <span class="small text-muted">GPS Coordinates &amp; Photo Evidence</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>Portfolio</th>
+            <th>Issue Particulars</th>
+            <th>Citizen</th>
+            <th>Location</th>
+            <th>Photo</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (complaints.length > 0) { %>
+            <% complaints.forEach(function(cmp) { %>
+            <tr>
+              <td>
+                <div class="font-monospace fw-semibold small text-dark"><%= cmp.tracking_id %></div>
+                <div class="font-monospace text-muted" style="font-size: 0.72rem;"><%= formatDate(cmp.created_at, 'YYYY-MM-DD HH:mm') %></div>
+              </td>
+
+              <td>
+                <span class="small fw-semibold text-dark"><%= cmp.category %></span>
+              </td>
+
+              <td>
+                <div class="fw-semibold text-dark"><%= cmp.title %></div>
+                <p class="small text-muted mb-0 text-truncate" style="max-width: 240px;" title="<%= cmp.description %>"><%= cmp.description %></p>
+                <% if (cmp.latestResponse && cmp.latestResponse.notes) { %>
+                <div class="small text-primary mt-1 text-truncate" style="max-width: 240px;" title="<%= cmp.latestResponse.notes %>">
+                  <i class="fa-solid fa-reply me-1"></i> <%= cmp.latestResponse.notes %>
+                </div>
+                <% } %>
+              </td>
+
+              <td class="small">
+                <div class="fw-semibold text-dark"><%= cmp.author.name %></div>
+                <% if (cmp.author.email) { %>
+                <div class="text-muted font-monospace" style="font-size: 0.72rem;"><%= cmp.author.email %></div>
+                <% } %>
+                <% if (cmp.author.mobile_number && cmp.author.mobile_number !== cmp.author.email) { %>
+                <div class="text-muted font-monospace" style="font-size: 0.74rem;"><%= cmp.author.mobile_number %></div>
+                <% } %>
+              </td>
+
+              <td class="small">
+                <div class="text-truncate text-dark" style="max-width: 180px;"><%= cmp.readable_address %></div>
+                <% if (cmp.latitude !== null && cmp.longitude !== null) { %>
+                <div class="text-muted font-monospace" style="font-size: 0.7rem;"><%= cmp.latitude %>, <%= cmp.longitude %></div>
+                <% } %>
+                <% if (cmp.location_accuracy !== null) { %>
+                <div class="font-monospace text-muted" style="font-size: 0.7rem;">Accuracy: &plusmn;<%= Math.round(cmp.location_accuracy) %>m</div>
+                <% } %>
+              </td>
+
+              <td>
+                <% if (cmp.image_path) { %>
+                <a href="/uploads/<%= cmp.image_path %>" target="_blank">
+                  <img src="/uploads/<%= cmp.image_path %>" alt="Issue" referrerpolicy="no-referrer" class="rounded border" style="width: 46px; height: 46px; object-fit: cover;">
+                </a>
+                <% } else { %>
+                <span class="text-muted small">None</span>
+                <% } %>
+              </td>
+
+              <td>
+                <span class="status-badge <%= cmp.status === 'Submitted' ? 'status-submitted' : (cmp.status === 'Under Review' ? 'status-under-review' : (cmp.status === 'Assigned' ? 'status-assigned' : (cmp.status === 'In Progress' ? 'status-in-progress' : (cmp.status === 'Resolved' ? 'status-resolved' : 'status-rejected')))) %>">
+                  <i class="fa-solid <%= cmp.status === 'Resolved' ? 'fa-circle-check' : (cmp.status === 'Rejected' ? 'fa-circle-xmark' : 'fa-circle-dot') %>"></i>
+                  <%= cmp.status %>
+                </span>
+              </td>
+
+              <td class="text-end">
+                <button class="btn btn-sm btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#updateModal<%= cmp.complaint_id %>">
+                  Process
+                </button>
+              </td>
+            </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                No complaints match your selected search or filter criteria.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<!-- Update Modals -->
+<% complaints.forEach(function(cmp) { %>
+<div class="modal fade" id="updateModal<%= cmp.complaint_id %>" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form action="/authority/complaint/update/<%= cmp.complaint_id %>" method="POST">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">Update Complaint <span class="font-monospace"><%= cmp.tracking_id %></span></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Issue Title</label>
+              <input type="text" class="form-control bg-light" value="<%= cmp.title %>" disabled>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Select New Status *</label>
+              <select name="status" class="form-select" required onchange="toggleRejectionBox(this, '<%= cmp.complaint_id %>')">
+                <option value="Submitted" <%= cmp.status === 'Submitted' ? 'selected' : '' %>>Submitted</option>
+                <option value="Under Review" <%= cmp.status === 'Under Review' ? 'selected' : '' %>>Under Review</option>
+                <option value="Assigned" <%= cmp.status === 'Assigned' ? 'selected' : '' %>>Assigned</option>
+                <option value="In Progress" <%= cmp.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+                <option value="Resolved" <%= cmp.status === 'Resolved' ? 'selected' : '' %>>Resolved</option>
+                <option value="Rejected" <%= cmp.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Admin Response to Citizen (Visible in Citizen Dashboard)</label>
+              <textarea name="notes" rows="3" class="form-control" placeholder="Write action taken by ward team, assigned technician/vehicle, or resolution update for the citizen..."></textarea>
+            </div>
+
+            <div class="col-12" id="rejectionBox<%= cmp.complaint_id %>" style="display: <%= cmp.status === 'Rejected' ? 'block' : 'none' %>;">
+              <label class="form-label fw-semibold small text-danger">Rejection Explanation (Required if rejected) *</label>
+              <textarea name="rejection_reason" rows="2" class="form-control border-danger" placeholder="Explanation for rejecting the grievance..."></textarea>
+            </div>
+
+            <div class="col-12 mt-4 pt-3 border-top">
+              <h6 class="fw-bold text-muted small mb-2">Status Transition History</h6>
+              <ul class="list-group list-group-flush small">
+                <% cmp.historyList.forEach(function(h) { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <span class="fw-semibold text-dark"><%= h.previous_status %> &rarr; <%= h.new_status %></span>
+                    <span class="text-secondary ms-1"><%= h.notes || 'Status transition recorded' %></span>
+                    <div class="text-muted">By: <%= h.updated_by %></div>
+                  </div>
+                  <span class="font-monospace text-muted"><%= formatDate(h.updated_at, 'YYYY-MM-DD HH:mm') %></span>
+                </li>
+                <% }); %>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Status &amp; Notify Citizen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<% }); %>
+
+<script>
+function toggleRejectionBox(selectElem, id) {
+  const box = document.getElementById('rejectionBox' + id);
+  if (box) {
+    box.style.display = selectElem.value === 'Rejected' ? 'block' : 'none';
+  }
+}
+</script>
+
+<%- include('../partials/admin_shell_end') %>
+<%- include('../partials/footer') %>

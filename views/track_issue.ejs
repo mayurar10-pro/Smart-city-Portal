@@ -1,0 +1,280 @@
+<%- include('partials/header', { pageTitle: 'Track Complaint Status – SmartCity Connect' }) %>
+
+<div class="sc-page-banner">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <div class="small text-white-50 mb-1">Grievance Lifecycle Tracker</div>
+      <h1 class="h3 fw-bold mb-1 text-white">Track Complaint Progress</h1>
+      <p class="text-white-50 mb-0">Inspect live investigation stages, admin responses, and supporting evidence.</p>
+    </div>
+    <% if (is_authenticated && user_type === 'citizen') { %>
+    <a href="/citizen/dashboard" class="btn btn-outline-light btn-sm px-3">
+      &larr; Back to My Dashboard
+    </a>
+    <% } else if (is_authenticated && user_type === 'authority') { %>
+    <a href="/authority/complaints" class="btn btn-outline-light btn-sm px-3">
+      &larr; Back to Complaints Queue
+    </a>
+    <% } %>
+  </div>
+</div>
+
+<div class="container py-5">
+  <% if (complaint) { %>
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card overflow-hidden mb-4">
+        <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <div class="sc-meta-line mb-1">
+              <span class="font-monospace fw-semibold text-dark"><%= complaint.tracking_id %></span>
+              <span class="sc-meta-sep">&middot;</span>
+              <span><%= complaint.category %></span>
+              <span class="sc-meta-sep">&middot;</span>
+              <span class="font-monospace"><%= formatDate(complaint.created_at, 'YYYY-MM-DD HH:mm:ss UTC') %></span>
+            </div>
+            <h4 class="fw-bold mb-0 text-dark"><%= complaint.title %></h4>
+          </div>
+          <div>
+            <span class="status-badge <%= complaint.status === 'Submitted' ? 'status-submitted' : (complaint.status === 'Under Review' ? 'status-under-review' : (complaint.status === 'Assigned' ? 'status-assigned' : (complaint.status === 'In Progress' ? 'status-in-progress' : (complaint.status === 'Resolved' ? 'status-resolved' : 'status-rejected')))) %>">
+              <i class="fa-solid <%= complaint.status === 'Resolved' ? 'fa-circle-check' : (complaint.status === 'Rejected' ? 'fa-circle-xmark' : 'fa-circle-dot') %>"></i>
+              <%= complaint.status %>
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+          <% if (complaint.status !== 'Rejected') { %>
+            <% const steps = ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved']; %>
+            <% const currentIdx = Math.max(0, steps.indexOf(complaint.status)); %>
+
+            <div class="progress-stepper">
+              <% steps.forEach(function(step, idx) { %>
+              <div class="step-item <%= idx < currentIdx ? 'completed' : (idx === currentIdx ? 'active' : '') %>">
+                <div class="step-circle">
+                  <% if (idx < currentIdx) { %>
+                  <i class="fa-solid fa-check"></i>
+                  <% } else { %>
+                  <%= idx + 1 %>
+                  <% } %>
+                </div>
+                <div class="step-title"><%= step %></div>
+              </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <div class="alert alert-danger p-4 rounded-3 mb-4">
+              <h5 class="fw-bold text-danger"><i class="fa-solid fa-ban me-2"></i> Complaint Status: Rejected</h5>
+              <p class="mb-2">This civic grievance was evaluated by municipal review and could not be processed under this category.</p>
+              <% history.forEach(function(h) { %>
+                <% if (h.new_status === 'Rejected' && h.notes) { %>
+                <div class="p-3 bg-white rounded border border-danger-subtle text-dark">
+                  <strong>Official Reason:</strong> <%= h.notes %>
+                </div>
+                <% } %>
+              <% }); %>
+            </div>
+          <% } %>
+
+          <% const latestAdminUpdate = Array.isArray(history) ? history.find((h) => h.previous_status !== 'None') : null; %>
+          <% if (latestAdminUpdate) { %>
+          <div class="p-3 bg-light border rounded-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
+              <strong class="text-primary small"><i class="fa-solid fa-reply me-1"></i> Latest Municipal Admin Response</strong>
+              <span class="font-monospace small text-muted"><%= formatDate(latestAdminUpdate.updated_at, 'DD MMM YYYY, HH:mm') %></span>
+            </div>
+            <div class="text-dark mb-1"><%= latestAdminUpdate.notes || ('Status moved to ' + latestAdminUpdate.new_status) %></div>
+            <div class="sc-meta-line">
+              <span>Updated by: <%= latestAdminUpdate.updated_by %></span>
+              <span class="sc-meta-sep">&middot;</span>
+              <span>Status: <strong class="text-dark"><%= complaint.status %></strong></span>
+            </div>
+          </div>
+          <% } %>
+
+          <h5 class="h6 fw-bold border-bottom pb-2 mb-3 text-dark">Grievance Record Particulars</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              <div class="small text-muted mb-1">Reported Address &amp; Coordinates</div>
+              <div class="fw-semibold text-dark"><i class="fa-solid fa-location-dot text-danger me-1"></i> <%= complaint.readable_address %></div>
+              <% if (complaint.latitude !== null && complaint.longitude !== null) { %>
+              <div class="text-muted font-monospace small mt-1 d-flex align-items-center flex-wrap gap-2">
+                <span>
+                  (<%= complaint.latitude %>, <%= complaint.longitude %>)
+                  <% if (complaint.location_accuracy !== null) { %>
+                  &middot; Accuracy: &plusmn;<%= Math.round(complaint.location_accuracy) %>m
+                  <% } %>
+                </span>
+                <a href="/map?lat=<%= complaint.latitude %>&lng=<%= complaint.longitude %>" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-family: inherit;">
+                  View on Map
+                </a>
+              </div>
+              <% } %>
+            </div>
+
+            <div class="col-12">
+              <div class="small text-muted mb-1">Citizen Description</div>
+              <p class="bg-light p-3 rounded border text-secondary mb-0"><%= complaint.description %></p>
+            </div>
+
+            <% if (complaint.latitude !== null && complaint.longitude !== null) { %>
+            <div class="col-12">
+              <div class="p-3 bg-light border rounded-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                  <span class="small fw-bold text-primary">
+                    <i class="fa-solid fa-compass me-1"></i> Nearby Landmark Context
+                  </span>
+                  <button
+                    type="button"
+                    id="btn-refresh-landmarks"
+                    class="btn btn-sm btn-outline-primary"
+                    data-tracking-id="<%= complaint.tracking_id %>"
+                    data-lat="<%= complaint.latitude %>"
+                    data-lng="<%= complaint.longitude %>"
+                    data-address="<%= complaint.readable_address %>"
+                    data-category="<%= complaint.category %>"
+                    data-title="<%= complaint.title %>"
+                  >
+                    <i class="fa-solid fa-rotate me-1"></i> <%= complaint.landmark_context ? 'Refresh Landmarks' : 'Find Nearby Landmarks' %>
+                  </button>
+                </div>
+
+                <div id="track-landmark-body">
+                  <% if (complaint.landmark_context) { %>
+                    <div id="track-landmark-text" class="small text-secondary" data-raw-markdown="<%= complaint.landmark_context %>"><%= complaint.landmark_context %></div>
+                    <% if (Array.isArray(complaint.landmark_links) && complaint.landmark_links.length > 0) { %>
+                    <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-2">
+                      <% complaint.landmark_links.forEach(function(link) { %>
+                      <a href="<%= link.uri %>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light border text-primary">
+                        <i class="fa-solid fa-map-pin text-danger me-1"></i> <%= link.title %>
+                        <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i>
+                      </a>
+                      <% }); %>
+                    </div>
+                    <% } %>
+                  <% } else { %>
+                    <div class="small text-muted">Click "Find Nearby Landmarks" to identify verified surrounding civic landmarks from Google Maps.</div>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <% } %>
+
+            <% if (complaint.image_path) { %>
+            <div class="col-12">
+              <div class="small text-muted mb-1">Attached Supporting Photographic Evidence</div>
+              <div class="border rounded p-2 text-center bg-light" style="max-width: 400px;">
+                <a href="/uploads/<%= complaint.image_path %>" target="_blank">
+                  <img src="/uploads/<%= complaint.image_path %>" alt="Issue Photo" referrerpolicy="no-referrer" class="img-fluid rounded" style="max-height: 250px;">
+                </a>
+                <small class="text-muted d-block mt-1">Click photo to view high-resolution image</small>
+              </div>
+            </div>
+            <% } %>
+          </div>
+
+          <h5 class="h6 fw-bold border-bottom pb-2 mb-3 text-dark">Authority Action &amp; Status Timeline</h5>
+          <div class="timeline mb-4">
+            <ul class="list-group list-group-flush">
+              <% if (history.length > 0) { %>
+                <% history.forEach(function(h) { %>
+                <li class="list-group-item px-0 py-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="status-badge <%= h.new_status === 'Submitted' ? 'status-submitted' : (h.new_status === 'Under Review' ? 'status-under-review' : (h.new_status === 'Assigned' ? 'status-assigned' : (h.new_status === 'In Progress' ? 'status-in-progress' : (h.new_status === 'Resolved' ? 'status-resolved' : 'status-rejected')))) %>">
+                        <%= h.new_status %>
+                      </span>
+                      <strong class="text-dark small"><%= h.updated_by %></strong>
+                    </div>
+                    <span class="font-monospace small text-muted"><%= formatDate(h.updated_at, 'DD MMM YYYY, HH:mm') %></span>
+                  </div>
+                  <p class="small text-secondary mb-0"><%= h.notes || 'Status progression logged by system.' %></p>
+                </li>
+                <% }); %>
+              <% } else { %>
+                <li class="list-group-item text-muted small px-0">Initial submission registered.</li>
+              <% } %>
+            </ul>
+          </div>
+
+          <% if (!is_authority) { %>
+          <div class="text-center pt-3 border-top">
+            <a href="/report" class="btn btn-outline-primary">
+              <i class="fa-solid fa-plus me-1"></i> Report Another Problem
+            </a>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="row justify-content-center">
+    <div class="col-md-6 text-center py-5">
+      <div class="card p-5">
+        <i class="fa-solid fa-triangle-exclamation fs-2 text-warning mb-3 d-block"></i>
+        <h5 class="fw-bold">Grievance Not Found or Private</h5>
+        <p class="text-secondary mb-3">Please check your tracking ID or sign into your personal citizen dashboard to view your registered complaints.</p>
+        <div>
+          <a href="/login" class="btn btn-primary">Citizen Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<script src="/static/js/gemini-grounding.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const rawEl = document.getElementById('track-landmark-text');
+  if (rawEl && window.SmartCityGrounding) {
+    const rawMd = rawEl.getAttribute('data-raw-markdown') || rawEl.textContent || '';
+    rawEl.innerHTML = window.SmartCityGrounding.renderSafeMarkdown(rawMd);
+  }
+
+  const refreshBtn = document.getElementById('btn-refresh-landmarks');
+  const container = document.getElementById('track-landmark-body');
+  if (refreshBtn && container) {
+    refreshBtn.addEventListener('click', async function() {
+      const origHtml = refreshBtn.innerHTML;
+      refreshBtn.disabled = true;
+      refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Loading...';
+
+      try {
+        const resp = await fetch('/api/gemini/issue-context', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            trackingId: refreshBtn.getAttribute('data-tracking-id'),
+            lat: Number(refreshBtn.getAttribute('data-lat')),
+            lng: Number(refreshBtn.getAttribute('data-lng')),
+            address: refreshBtn.getAttribute('data-address'),
+            category: refreshBtn.getAttribute('data-category'),
+            title: refreshBtn.getAttribute('data-title')
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.text) {
+          throw new Error(data.error || 'Unable to load nearby landmarks.');
+        }
+
+        if (window.SmartCityGrounding) {
+          container.innerHTML =
+            '<div class="small text-secondary">' + window.SmartCityGrounding.renderSafeMarkdown(data.text) + '</div>' +
+            window.SmartCityGrounding.renderPlacesLinksHtml(data.places);
+        }
+      } catch (err) {
+        container.innerHTML = '<div class="alert alert-warning small mb-0">' +
+          (window.SmartCityGrounding ? window.SmartCityGrounding.escapeHtml(err.message) : 'Unable to refresh landmarks right now.') +
+          '</div>';
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = origHtml;
+      }
+    });
+  }
+});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,83 @@
+<% const activeNav = typeof adminActive !== 'undefined' ? adminActive : 'dashboard'; %>
+<div class="admin-workspace">
+  <!-- Desktop Executive Sidebar -->
+  <aside class="admin-sidebar d-none d-lg-flex">
+    <div class="admin-sidebar-header">
+      <div class="small text-white-50 mb-1">Municipal Administration</div>
+      <div class="fw-bold text-white font-display">Authority Console</div>
+    </div>
+
+    <ul class="admin-nav-list">
+      <li>
+        <a href="/authority/dashboard" class="admin-nav-link <%= activeNav === 'dashboard' ? 'active' : '' %>">
+          <i class="fa-solid fa-chart-line fa-fw"></i>
+          <span>Overview &amp; Metrics</span>
+        </a>
+      </li>
+      <li>
+        <a href="/authority/complaints" class="admin-nav-link <%= activeNav === 'complaints' ? 'active' : '' %>">
+          <i class="fa-solid fa-list-check fa-fw"></i>
+          <span>Complaints Queue</span>
+        </a>
+      </li>
+      <li>
+        <a href="/authority/announcements" class="admin-nav-link <%= activeNav === 'announcements' ? 'active' : '' %>">
+          <i class="fa-solid fa-bullhorn fa-fw"></i>
+          <span>Announcements Portal</span>
+        </a>
+      </li>
+      <li>
+        <a href="/authority/services" class="admin-nav-link <%= activeNav === 'services' ? 'active' : '' %>">
+          <i class="fa-solid fa-building-columns fa-fw"></i>
+          <span>Services &amp; Facilities</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="admin-sidebar-footer">
+      <div class="text-white fw-semibold text-truncate"><%= current_user.name %></div>
+      <div class="text-white-50 text-truncate mb-3 font-monospace" style="font-size: 0.74rem;"><%= current_user.email %></div>
+      <a href="/authority/logout" class="btn btn-outline-light btn-sm w-100">
+        <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <div class="admin-main">
+    <!-- Mobile Horizontal Workspace Nav -->
+    <div class="admin-mobile-nav d-lg-none">
+      <a href="/authority/dashboard" class="<%= activeNav === 'dashboard' ? 'active' : '' %>">Overview</a>
+      <a href="/authority/complaints" class="<%= activeNav === 'complaints' ? 'active' : '' %>">Complaints</a>
+      <a href="/authority/announcements" class="<%= activeNav === 'announcements' ? 'active' : '' %>">Announcements</a>
+      <a href="/authority/services" class="<%= activeNav === 'services' ? 'active' : '' %>">Services</a>
+    </div>
+
+    <!-- Contextual Breadcrumb Topbar -->
+    <div class="admin-topbar">
+      <div>
+        <div class="sc-meta-line mb-1">
+          <span>Authority Console</span>
+          <span class="sc-meta-sep">/</span>
+          <span class="text-dark fw-semibold"><%= typeof adminBreadcrumb !== 'undefined' ? adminBreadcrumb : 'Dashboard' %></span>
+        </div>
+        <h1 class="h5 fw-bold mb-0 text-dark"><%= typeof adminHeading !== 'undefined' ? adminHeading : 'Municipal Governance' %></h1>
+      </div>
+      <% if (typeof adminActionHref !== 'undefined' && adminActionHref) { %>
+      <a href="<%= adminActionHref %>" class="btn btn-primary btn-sm px-3 py-2 text-nowrap">
+        <i class="fa-solid <%= typeof adminActionIcon !== 'undefined' ? adminActionIcon : 'fa-arrow-right' %> me-1"></i>
+        <%= adminActionLabel %>
+      </a>
+      <% } %>
+    </div>
+
+    <div class="admin-content">
+      <% if (typeof flashes !== 'undefined' && flashes && flashes.length > 0) { %>
+        <% flashes.forEach(function(flash) { %>
+          <div class="alert alert-<%= flash.category %> alert-dismissible fade show border d-flex align-items-center mb-3" role="alert">
+            <i class="fa-solid fa-circle-info me-2"></i>
+            <div><%= flash.message %></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% }); %>
+      <% } %>

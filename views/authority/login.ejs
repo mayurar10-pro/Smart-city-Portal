@@ -1,0 +1,138 @@
+<%- include('../partials/header', { pageTitle: 'Municipal Admin Access – SmartCity Connect' }) %>
+
+<div class="container py-5 my-lg-3">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card overflow-hidden shadow-sm">
+        <div class="p-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+          <div class="small text-white-50 mb-1">Municipal Administration</div>
+          <h4 class="fw-bold mb-1">Single Municipal Admin Login</h4>
+          <p class="small text-white-50 mb-0">Authorized access restricted to the designated municipal administrator</p>
+        </div>
+
+        <div class="card-body p-4 p-md-5 bg-white">
+          <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger border small mb-3 rounded-3 d-flex align-items-start gap-2" role="alert">
+            <i class="fa-solid fa-ban mt-1"></i>
+            <div><%= error %></div>
+          </div>
+          <% } %>
+
+          <% if (typeof needsAdminSetup !== 'undefined' && needsAdminSetup) { %>
+          <div class="p-3 rounded-3 border bg-light small mb-4">
+            <div class="fw-semibold text-dark mb-1"><i class="fa-solid fa-key text-warning me-1"></i> First-Run Admin Setup</div>
+            Set the Municipal Admin password for <strong class="font-monospace"><%= allowedAdminEmail %></strong>. Once configured, only this email and password can access the Admin Console.
+          </div>
+
+          <form method="POST" action="/authority/setup" autocomplete="off">
+            <div class="mb-3">
+              <label for="admin-setup-email" class="form-label fw-semibold small">Authorized Admin Email</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-envelope text-secondary"></i></span>
+                <input
+                  id="admin-setup-email"
+                  type="email"
+                  name="email"
+                  class="form-control"
+                  value="<%= attemptedEmail || '' %>"
+                  placeholder="<%= allowedAdminEmail %>"
+                  required
+                />
+              </div>
+              <div class="form-text">Only <strong><%= allowedAdminEmail %></strong> is permitted. Other emails are rejected.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="admin-setup-password" class="form-label fw-semibold small">Set Admin Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-secondary"></i></span>
+                <input
+                  id="admin-setup-password"
+                  type="password"
+                  name="password"
+                  class="form-control"
+                  minlength="6"
+                  placeholder="Enter admin password"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="admin-setup-confirm" class="form-label fw-semibold small">Confirm Admin Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-check-double text-secondary"></i></span>
+                <input
+                  id="admin-setup-confirm"
+                  type="password"
+                  name="confirm_password"
+                  class="form-control"
+                  minlength="6"
+                  placeholder="Re-enter admin password"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="d-grid mb-3">
+              <button type="submit" class="btn btn-dark py-2 fw-semibold">
+                <i class="fa-solid fa-shield-halved me-1"></i> Complete Setup &amp; Enter Console
+              </button>
+            </div>
+          </form>
+          <% } else { %>
+          <div class="p-3 rounded-3 border bg-light small mb-4 text-secondary">
+            <div class="fw-semibold text-dark mb-1"><i class="fa-solid fa-lock text-primary me-1"></i> Restricted Single-Admin Access</div>
+            Only <strong class="font-monospace text-dark"><%= allowedAdminEmail %></strong> can log in here to manage complaints, update progress stages, and publish civic announcements.
+          </div>
+
+          <form method="POST" action="/authority/login" autocomplete="on">
+            <div class="mb-3">
+              <label for="admin-login-email" class="form-label fw-semibold small">Admin Email</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-envelope text-secondary"></i></span>
+                <input
+                  id="admin-login-email"
+                  type="email"
+                  name="email"
+                  class="form-control"
+                  value="<%= attemptedEmail || '' %>"
+                  placeholder="Enter authorized admin email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="admin-login-password" class="form-label fw-semibold small">Admin Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-secondary"></i></span>
+                <input
+                  id="admin-login-password"
+                  type="password"
+                  name="password"
+                  class="form-control"
+                  placeholder="Enter admin password"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="d-grid mb-3">
+              <button type="submit" class="btn btn-dark py-2 fw-semibold">
+                Sign In to Admin Console
+              </button>
+            </div>
+          </form>
+          <% } %>
+
+          <div class="text-center small text-muted pt-3 border-top">
+            Citizen Portal? <a href="/login" class="fw-semibold text-primary text-decoration-none">Sign in with any Gmail at Citizen Sign In &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,133 @@
+<%- include('../partials/header', { pageTitle: 'Announcements Portal – SmartCity Connect Admin' }) %>
+<%- include('../partials/admin_shell_start', {
+  adminActive: 'announcements',
+  adminBreadcrumb: 'Announcements Portal',
+  adminHeading: 'Publish & Manage City Announcements',
+  adminActionHref: '/announcements',
+  adminActionIcon: 'fa-eye',
+  adminActionLabel: 'Preview Citizen Feed'
+}) %>
+
+  <div class="row g-4">
+    <!-- Left Column: Add New Announcement Form -->
+    <div class="col-lg-5">
+      <div class="card sticky-top" style="top: 84px;">
+        <div class="card-header py-3 px-4">
+          <h5 class="h6 fw-bold mb-0 text-dark">
+            <i class="fa-solid fa-plus text-primary me-2"></i> Add New Announcement
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form action="/authority/announcement/add" method="POST">
+            <input type="hidden" name="redirect_to" value="/authority/announcements">
+
+            <div class="mb-3">
+              <label for="ann-title" class="form-label fw-semibold small">Announcement Title *</label>
+              <input
+                id="ann-title"
+                type="text"
+                name="title"
+                class="form-control"
+                required
+                placeholder="e.g. Scheduled Water &amp; Road Maintenance"
+              >
+            </div>
+
+            <div class="mb-3">
+              <label for="ann-category" class="form-label fw-semibold small">Service Category *</label>
+              <select id="ann-category" name="category" class="form-select" required>
+                <option value="General">General Citywide Notice</option>
+                <option value="Waste Management">Waste Management</option>
+                <option value="Hospital Services">Hospital Services</option>
+                <option value="Road Management">Road Management</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="ann-area" class="form-label fw-semibold small">Affected Ward / Area</label>
+              <input
+                id="ann-area"
+                type="text"
+                name="affected_area"
+                class="form-control"
+                placeholder="e.g. Citywide, Ward 12, Indiranagar"
+              >
+              <div class="form-text">Leave blank to mark as Citywide.</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="ann-description" class="form-label fw-semibold small">Announcement Message *</label>
+              <textarea
+                id="ann-description"
+                name="description"
+                rows="4"
+                class="form-control"
+                required
+                placeholder="Write clear instructions, timings, or advisory details for citizens..."
+              ></textarea>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary py-2">
+                Publish Announcement to Citizen Portal
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Published Announcements -->
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="h6 fw-bold mb-0 text-dark">
+            Published Announcements (<span class="font-monospace"><%= announcements.length %></span>)
+          </h5>
+          <span class="small text-success fw-semibold">
+            <i class="fa-solid fa-circle-check me-1"></i> Synced with Citizen Portal
+          </span>
+        </div>
+
+        <div class="card-body p-4">
+          <% if (announcements.length > 0) { %>
+            <div class="d-flex flex-column gap-3">
+              <% announcements.forEach(function(ann, idx) { %>
+              <div class="<%= idx < announcements.length - 1 ? 'pb-3 border-bottom' : '' %>">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <div class="sc-meta-line">
+                    <span class="fw-semibold text-dark"><%= ann.category %></span>
+                    <span class="sc-meta-sep">&middot;</span>
+                    <span><%= ann.affected_area || 'Citywide' %></span>
+                    <span class="sc-meta-sep">&middot;</span>
+                    <span class="font-monospace"><%= formatDate(ann.created_at, 'DD MMM YYYY, HH:mm') %></span>
+                  </div>
+                  <form
+                    action="/authority/announcement/delete/<%= ann.announcement_id %>"
+                    method="POST"
+                    onsubmit="return confirm('Remove this announcement from the Citizen Portal?');"
+                    class="d-inline"
+                  >
+                    <input type="hidden" name="redirect_to" value="/authority/announcements">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete announcement">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+                <h6 class="fw-bold mb-1 text-dark"><%= ann.title %></h6>
+                <p class="small text-secondary mb-0"><%= ann.description %></p>
+              </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <div class="text-center py-5 text-muted">
+              No announcements have been published yet. Use the form on the left to post your first announcement.
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<%- include('../partials/admin_shell_end') %>
+<%- include('../partials/footer') %>

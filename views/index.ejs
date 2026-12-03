@@ -1,0 +1,365 @@
+<%- include('partials/header', { pageTitle: 'SmartCity Connect – Smart City Information and Civic Issue Management Portal' }) %>
+
+<!-- 1. Editorial Split-Column Hero -->
+<section class="sc-hero">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <div class="sc-meta-line text-primary fw-semibold mb-2">
+          <span>Civic Infrastructure Network</span>
+          <span class="sc-meta-sep">&middot;</span>
+          <span>Live Municipal Directory</span>
+        </div>
+
+        <h1 class="sc-hero-title mb-3" data-i18n="hero_title">
+          Direct civic services and transparent issue resolution
+        </h1>
+
+        <p class="lead text-secondary mb-4" style="max-width: 54ch; font-size: 1.05rem;" data-i18n="hero_desc">
+          Locate waste collection centers, verify 24/7 hospital emergency desks, monitor road repairs, and track municipal grievances in real time.
+        </p>
+
+        <!-- Search City Facilities -->
+        <form action="/services" method="GET" class="sc-hero-search d-flex align-items-center mb-4">
+          <input
+            type="text"
+            name="q"
+            class="form-control"
+            placeholder="Search waste centers, hospitals, or road conditions..."
+            data-i18n="search_placeholder"
+            aria-label="Search city services"
+          >
+          <button class="btn btn-primary px-4 py-2 text-nowrap" type="submit">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> <span data-i18n="search_btn">Search</span>
+          </button>
+        </form>
+
+        <!-- Action Row -->
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <% if (is_authority && user_type === 'authority') { %>
+          <a href="/authority/dashboard" class="btn btn-dark px-4 py-2 text-nowrap">
+            <i class="fa-solid fa-shield-halved me-1"></i> Open Admin Console
+          </a>
+          <a href="/authority/announcements" class="btn btn-outline-secondary px-4 py-2 text-nowrap">
+            Announcements Portal
+          </a>
+          <% } else { %>
+          <a href="/report" class="btn btn-primary px-4 py-2 text-nowrap">
+            <i class="fa-solid fa-camera me-1"></i> <span data-i18n="report_issue">Report an Issue</span>
+          </a>
+          <% if (is_authenticated && user_type === 'citizen') { %>
+          <a href="/citizen/dashboard" class="btn btn-outline-secondary px-4 py-2 text-nowrap">
+            <span data-i18n="dashboard">My Citizen Dashboard</span>
+          </a>
+          <% } else { %>
+          <a href="/login" class="btn btn-outline-secondary px-4 py-2 text-nowrap">
+            <span data-i18n="login">Citizen Login</span>
+          </a>
+          <% } %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sc-hero-media">
+          <img
+            src="/assets/images/hero_civic_plaza_1796306806921.jpg"
+            alt="Modern municipal civic center and landscaped pedestrian plaza at golden hour"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Width Proof & Civic Telemetry Strip -->
+    <div class="row g-3 mt-4 pt-2">
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card h-100">
+          <div class="stat-number"><%= analytics.total %></div>
+          <div class="stat-label" data-i18n="stat_total_reports">Total Civic Reports</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card h-100">
+          <div class="stat-number text-success"><%= analytics.resolved %></div>
+          <div class="stat-label" data-i18n="stat_resolved">Resolved Issues</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card h-100">
+          <div class="stat-number" style="color: var(--cat-road);"><%= analytics.pending %></div>
+          <div class="stat-label">Active / In Progress</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card h-100">
+          <div class="stat-number text-primary"><%= analytics.facilities_count %></div>
+          <div class="stat-label" data-i18n="stat_facilities">Active Facilities Mapped</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Three Core City Services -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+      <div>
+        <div class="small fw-semibold text-primary mb-1">Municipal Portfolios</div>
+        <h2 class="h3 fw-bold mb-1" data-i18n="services_heading">Core City Services</h2>
+        <p class="text-secondary mb-0" style="max-width: 60ch;" data-i18n="services_subheading">
+          Access real-time schedules, verified directories, and neighborhood issue reporting across three municipal divisions.
+        </p>
+      </div>
+      <a href="/services" class="btn btn-outline-secondary btn-sm px-3 py-2 text-nowrap">
+        Smart Service Finder &rarr;
+      </a>
+    </div>
+
+    <div class="row g-4">
+      <!-- 01. Waste Management -->
+      <div class="col-lg-4 col-md-6">
+        <div class="service-card card-waste p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="card-icon-wrapper mb-0">
+              <i class="fa-solid fa-recycle"></i>
+            </div>
+            <span class="font-monospace small text-muted">01</span>
+          </div>
+          <div class="sc-meta-line mb-1">
+            <span style="color: var(--cat-waste); font-weight: 600;">Waste &amp; Sanitation</span>
+          </div>
+          <h4 class="h5 fw-bold mb-2" data-i18n="card_waste_title">Waste Management</h4>
+          <p class="text-secondary small mb-3" data-i18n="card_waste_desc">
+            Daily garbage collection schedules, ward recycling centers, and uncollected trash reporting.
+          </p>
+
+          <ul class="service-features-list flex-grow-1">
+            <li><i class="fa-solid fa-check text-success"></i> <span data-i18n="feat_waste_1">Waste collection schedules &amp; routes</span></li>
+            <li><i class="fa-solid fa-check text-success"></i> <span data-i18n="feat_waste_2">Segregation points &amp; bio-compost centers</span></li>
+            <li><i class="fa-solid fa-check text-success"></i> <span data-i18n="feat_waste_3">Garbage overflow &amp; cleanup reports</span></li>
+          </ul>
+
+          <div class="pt-3 border-top mt-auto d-flex justify-content-between align-items-center gap-2">
+            <a href="/waste" class="btn btn-outline-success btn-sm px-3">
+              <span data-i18n="view_details">Explore Service</span> &rarr;
+            </a>
+            <% if (!is_authority) { %>
+            <a href="/report?category=Waste+Management" class="btn btn-sm btn-link text-success text-decoration-none fw-semibold px-1">
+              <span data-i18n="report_this_issue">Report Problem</span>
+            </a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02. Hospital Services -->
+      <div class="col-lg-4 col-md-6">
+        <div class="service-card card-hospital p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="card-icon-wrapper mb-0">
+              <i class="fa-solid fa-hospital"></i>
+            </div>
+            <span class="font-monospace small text-muted">02</span>
+          </div>
+          <div class="sc-meta-line mb-1">
+            <span style="color: var(--cat-hospital); font-weight: 600;">Healthcare &amp; Emergency</span>
+          </div>
+          <h4 class="h5 fw-bold mb-2" data-i18n="card_hospital_title">Hospital Services</h4>
+          <p class="text-secondary small mb-3" data-i18n="card_hospital_desc">
+            Verified 24/7 emergency departments, nearby hospitals, OPD schedules, and casualty helplines.
+          </p>
+
+          <ul class="service-features-list flex-grow-1">
+            <li><i class="fa-solid fa-check text-danger"></i> <span data-i18n="feat_hosp_1">24/7 Verified Emergency &amp; Trauma care</span></li>
+            <li><i class="fa-solid fa-check text-danger"></i> <span data-i18n="feat_hosp_2">Nearby hospital locator &amp; directions</span></li>
+            <li><i class="fa-solid fa-check text-danger"></i> <span data-i18n="feat_hosp_3">OPD hours &amp; blood bank availability</span></li>
+          </ul>
+
+          <div class="pt-3 border-top mt-auto d-flex justify-content-between align-items-center gap-2">
+            <a href="/hospitals" class="btn btn-outline-danger btn-sm px-3">
+              <span data-i18n="view_details">Explore Service</span> &rarr;
+            </a>
+            <% if (!is_authority) { %>
+            <a href="/report?category=Hospital+Services" class="btn btn-sm btn-link text-danger text-decoration-none fw-semibold px-1">
+              <span data-i18n="report_this_issue">Report Problem</span>
+            </a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03. Road Management -->
+      <div class="col-lg-4 col-md-6">
+        <div class="service-card card-road p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="card-icon-wrapper mb-0">
+              <i class="fa-solid fa-road"></i>
+            </div>
+            <span class="font-monospace small text-muted">03</span>
+          </div>
+          <div class="sc-meta-line mb-1">
+            <span style="color: var(--cat-road); font-weight: 600;">Roads &amp; Infrastructure</span>
+          </div>
+          <h4 class="h5 fw-bold mb-2" data-i18n="card_road_title">Road Management</h4>
+          <p class="text-secondary small mb-3" data-i18n="card_road_desc">
+            Pothole reporting, damaged road alerts, live road repair updates, and maintenance announcements.
+          </p>
+
+          <ul class="service-features-list flex-grow-1">
+            <li><i class="fa-solid fa-check text-warning"></i> <span data-i18n="feat_road_1">Live road surface condition alerts</span></li>
+            <li><i class="fa-solid fa-check text-warning"></i> <span data-i18n="feat_road_2">Damaged road &amp; pothole geotagging</span></li>
+            <li><i class="fa-solid fa-check text-warning"></i> <span data-i18n="feat_road_3">Night maintenance &amp; detour notices</span></li>
+          </ul>
+
+          <div class="pt-3 border-top mt-auto d-flex justify-content-between align-items-center gap-2">
+            <a href="/roads" class="btn btn-outline-warning btn-sm text-dark px-3">
+              <span data-i18n="view_details">Explore Service</span> &rarr;
+            </a>
+            <% if (!is_authority) { %>
+            <a href="/report?category=Road+Management" class="btn btn-sm btn-link text-dark text-decoration-none fw-semibold px-1">
+              <span data-i18n="report_this_issue">Report Problem</span>
+            </a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Latest Civic Announcements -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <div class="small fw-semibold text-primary mb-1">Official Advisories</div>
+        <h3 class="h4 fw-bold mb-0" data-i18n="announcements">Latest Municipal Announcements</h3>
+      </div>
+      <a href="/announcements" class="btn btn-outline-secondary btn-sm px-3">
+        View All Announcements &rarr;
+      </a>
+    </div>
+
+    <div class="row g-3">
+      <% announcements.forEach(function(ann) { %>
+      <div class="col-md-6">
+        <div class="card h-100 p-4 sc-hover-lift">
+          <div class="sc-meta-line mb-2">
+            <span class="fw-semibold text-dark"><%= ann.category %></span>
+            <span class="sc-meta-sep">&middot;</span>
+            <span><%= ann.affected_area || 'Citywide' %></span>
+            <span class="sc-meta-sep">&middot;</span>
+            <span class="font-monospace"><%= formatDate(ann.created_at, 'YYYY-MM-DD') %></span>
+          </div>
+          <h6 class="fw-bold mb-2 text-dark"><%= ann.title %></h6>
+          <p class="text-secondary small mb-0"><%= ann.description %></p>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Interactive City Map Preview -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <div class="small fw-semibold text-primary mb-1">Geospatial Directory</div>
+        <h3 class="h4 fw-bold mb-1" data-i18n="city_map">Interactive City Facilities Map</h3>
+        <p class="text-secondary small mb-0">Locate waste centers, 24/7 hospitals, and active road maintenance zones across the city.</p>
+      </div>
+      <a href="/map" class="btn btn-primary btn-sm px-3 py-2 text-nowrap">
+        <i class="fa-solid fa-expand me-1"></i> Open Fullscreen Map
+      </a>
+    </div>
+
+    <div id="home-map" style="height: 400px; border-radius: 12px; border: 1px solid var(--sc-border); box-shadow: var(--sc-shadow-xs);"></div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+  const mapElem = document.getElementById('home-map');
+  if (!mapElem) return;
+
+  if (typeof google === 'undefined' || !google.maps || !google.maps.importLibrary) {
+    mapElem.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted small">Interactive map preview unavailable.</div>';
+    return;
+  }
+
+  function makeHomePin(color, emoji) {
+    const el = document.createElement('div');
+    el.style.cssText = 'background:' + color + ';color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:16px;border:2px solid #fff;cursor:pointer;';
+    el.textContent = emoji;
+    return el;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  try {
+    const [{ Map, InfoWindow }, { AdvancedMarkerElement }] = await Promise.all([
+      google.maps.importLibrary('maps'),
+      google.maps.importLibrary('marker'),
+    ]);
+
+    const map = new Map(mapElem, {
+      center: { lat: 12.9716, lng: 77.5946 },
+      zoom: 12,
+      mapId: 'DEMO_MAP_ID',
+      gestureHandling: 'cooperative',
+      internalUsageAttributionIds: ['gmp_mcp_codeassist_v1_aistudio'],
+    });
+
+    const infoWindow = new InfoWindow();
+
+    const resp = await fetch('/api/facilities');
+    const facilities = await resp.json();
+
+    facilities.forEach(function(fac) {
+      let markerColor = '#047857';
+      let iconEmoji = '🗑️';
+      if (fac.category === 'Hospital Services') {
+        markerColor = '#b91c1c';
+        iconEmoji = '🏥';
+      } else if (fac.category === 'Road Management') {
+        markerColor = '#b45309';
+        iconEmoji = '🛣️';
+      }
+
+      const marker = new AdvancedMarkerElement({
+        map: map,
+        position: { lat: Number(fac.latitude), lng: Number(fac.longitude) },
+        title: fac.service_name,
+      });
+      marker.append(makeHomePin(markerColor, iconEmoji));
+
+      const popupContent =
+        '<div style="min-width:200px;">' +
+        '<div class="small text-muted mb-1">' + esc(fac.category) + '</div>' +
+        '<h6 class="fw-bold mb-1">' + esc(fac.service_name) + '</h6>' +
+        '<p class="small text-muted mb-1">' + esc(fac.address) + '</p>' +
+        '<div class="small fw-semibold text-primary"><i class="fa-solid fa-phone me-1"></i> ' + esc(fac.contact || 'N/A') + '</div>' +
+        '<div class="small text-success mt-1"><i class="fa-regular fa-clock me-1"></i> ' + esc(fac.operating_hours || 'Regular') + '</div>' +
+        '</div>';
+
+      marker.addListener('click', function() {
+        infoWindow.setContent(popupContent);
+        infoWindow.open({ map: map, anchor: marker });
+      });
+    });
+  } catch (err) {
+    console.error('Error loading homepage Google Map:', err);
+    if (String(err).includes('OverQuota') || String(err).includes('Quota')) {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    }
+  }
+});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,42 @@
+<%- include('partials/header', { pageTitle: 'Citizen Sign In – SmartCity Connect' }) %>
+
+<div class="container py-5 my-lg-3">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card overflow-hidden shadow-sm">
+        <div class="p-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
+          <div class="small text-white-50 mb-1">Citizen Access</div>
+          <h4 class="fw-bold mb-1" data-i18n="login">Citizen Portal Sign In</h4>
+          <p class="small text-white-50 mb-0">Sign in with any Google account to report civic issues and track municipal responses.</p>
+        </div>
+
+        <div class="card-body p-4 p-md-5 bg-white">
+          <div id="google-auth-error" class="alert alert-danger d-none small mb-3" role="alert"></div>
+
+          <div class="d-grid mb-4">
+            <button
+              type="button"
+              class="btn btn-outline-dark py-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
+              data-google-signin
+              data-portal="citizen"
+              data-next="<%= typeof nextUrl !== 'undefined' && nextUrl ? nextUrl : '/citizen/dashboard' %>">
+              <i class="fa-brands fa-google text-danger fs-5"></i>
+              <span>Continue with Google</span>
+            </button>
+          </div>
+
+          <div class="border rounded-3 p-3 bg-light small text-secondary mb-4">
+            <div class="fw-semibold text-dark mb-1">Instant Citizen Profile</div>
+            Any Gmail account can sign in without restriction. Your reports, GPS evidence, and admin responses sync directly to your personal dashboard.
+          </div>
+
+          <div class="text-center small text-muted pt-3 border-top">
+            Municipal Administrator? <a href="/authority/login" class="text-primary fw-semibold text-decoration-none">Sign in to Admin Console &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

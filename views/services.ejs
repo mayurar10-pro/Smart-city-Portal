@@ -1,0 +1,220 @@
+<%- include('partials/header', { pageTitle: 'Smart City Services – SmartCity Connect' }) %>
+
+<div class="sc-page-banner">
+  <div class="container">
+    <div class="small text-white-50 fw-semibold mb-1">Civic Directory</div>
+    <h1 class="h2 fw-bold mb-1" data-i18n="services">Smart City Services Overview</h1>
+    <p class="text-white-50 mb-0">Explore detailed civic services, operational hours, contacts, and issue reporting across three core portfolios.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- Smart Civic Service Finder (Gemini Maps Grounding) -->
+  <div id="services-smart-finder" class="card mb-5 overflow-hidden">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h5 class="h6 fw-bold mb-0 text-primary">
+          <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Smart Civic Service &amp; Hospital Finder
+        </h5>
+        <small class="text-muted">Ask in natural language to locate real-world hospitals, recycling hubs, or civic facilities with verified Google Maps links.</small>
+      </div>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="services-finder-gps" data-finder-gps checked>
+        <label class="form-check-label small fw-semibold" for="services-finder-gps">Use my GPS location</label>
+      </div>
+    </div>
+    <div class="card-body p-4">
+      <form data-finder-form class="row g-2 mb-3">
+        <div class="col-md-3">
+          <select class="form-select" data-finder-category>
+            <option value="All">All Civic Sectors</option>
+            <option value="Hospital Services">Hospital Services</option>
+            <option value="Waste Management">Waste Management</option>
+            <option value="Road Management">Road Management</option>
+          </select>
+        </div>
+        <div class="col-md-7">
+          <input type="text" class="form-control" data-finder-input placeholder="e.g. 24/7 emergency trauma hospital near Indiranagar or dry waste center in Koramangala" required>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-primary fw-semibold" data-finder-submit>
+            <i class="fa-solid fa-sparkles me-1"></i> Find Services
+          </button>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center small">
+        <span class="text-muted fw-semibold">Try:</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-finder-preset="24/7 emergency government hospitals near Indiranagar Bengaluru" data-finder-preset-cat="Hospital Services">
+          <i class="fa-solid fa-hospital me-1"></i> Emergency Hospitals Nearby
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-success" data-finder-preset="Dry waste recycling and e-waste drop-off centers near Koramangala Bengaluru" data-finder-preset-cat="Waste Management">
+          <i class="fa-solid fa-recycle me-1"></i> Recycling &amp; Waste Centers
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-finder-preset="Traffic police and road maintenance landmarks along Outer Ring Road Bellandur" data-finder-preset-cat="Road Management">
+          <i class="fa-solid fa-road me-1"></i> Arterial Road Corridors
+        </button>
+      </div>
+
+      <div data-finder-results class="mt-3 d-none"></div>
+    </div>
+  </div>
+
+  <% if (typeof q !== 'undefined' && q) { %>
+  <div class="card border-0 shadow-sm mb-5">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="fw-bold mb-0"><i class="fa-solid fa-magnifying-glass text-primary me-2"></i> Search Results for "<%= q %>" (<%= matchingFacilities.length %>)</h5>
+      <a href="/services" class="btn btn-sm btn-outline-secondary">Clear Search</a>
+    </div>
+    <div class="card-body">
+      <% if (matchingFacilities.length > 0) { %>
+      <div class="row g-3">
+        <% matchingFacilities.forEach(function(fac) { %>
+        <div class="col-md-6">
+          <div class="border rounded p-3 h-100">
+            <span class="badge <%= fac.category === 'Waste Management' ? 'badge-waste' : (fac.category === 'Hospital Services' ? 'badge-hospital' : 'badge-road') %> mb-2"><%= fac.category %></span>
+            <h6 class="fw-bold mb-1"><%= fac.service_name %></h6>
+            <p class="small text-muted mb-1"><i class="fa-solid fa-location-dot me-1"></i> <%= fac.address %></p>
+            <p class="small text-secondary mb-2"><%= fac.description %></p>
+            <div class="d-flex justify-content-between align-items-center small">
+              <span><i class="fa-solid fa-phone me-1"></i> <%= fac.contact %></span>
+              <a href="/map?lat=<%= fac.latitude %>&lng=<%= fac.longitude %>" class="btn btn-sm btn-outline-primary">View on Map</a>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+      <% } else { %>
+      <p class="text-muted mb-0">No facilities matched "<%= q %>". Try exploring the three core service portals below.</p>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="row g-4">
+    <!-- Service 1: Waste Management -->
+    <div class="col-lg-4">
+      <div class="service-card card-waste p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="card-icon-wrapper mb-0">
+            <i class="fa-solid fa-recycle"></i>
+          </div>
+          <span class="font-monospace small text-muted">01</span>
+        </div>
+        <div class="sc-meta-line mb-1">
+          <span style="color: var(--cat-waste); font-weight: 600;">Cleanliness &amp; Ecology</span>
+        </div>
+        <h4 class="h5 fw-bold mb-2" data-i18n="waste_mgmt">Waste Management</h4>
+        <p class="text-secondary small mb-3">
+          Manages municipal waste collection, daily door-to-door sanitation, dry waste collection centers, bio-methanization plants, and uncollected trash redressal.
+        </p>
+
+        <h6 class="small fw-bold text-dark mt-1 mb-2">Key Service Capabilities</h6>
+        <ul class="service-features-list flex-grow-1">
+          <li><i class="fa-solid fa-check text-success"></i> Ward-wise daily garbage collection schedules</li>
+          <li><i class="fa-solid fa-check text-success"></i> Dry &amp; e-waste collection center locator</li>
+          <li><i class="fa-solid fa-check text-success"></i> Real-time waste truck route alerts</li>
+          <li><i class="fa-solid fa-check text-success"></i> Overflowing dustbin &amp; illegal dump reporting</li>
+        </ul>
+
+        <div class="mt-4 pt-3 border-top d-grid gap-2">
+          <a href="/waste" class="btn btn-outline-success fw-semibold">
+            Open Waste Portal &rarr;
+          </a>
+          <% if (!is_authority) { %>
+          <a href="/report?category=Waste+Management" class="btn btn-link btn-sm text-success text-decoration-none fw-semibold">
+            Report Waste Issue
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service 2: Hospital Services -->
+    <div class="col-lg-4">
+      <div class="service-card card-hospital p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="card-icon-wrapper mb-0">
+            <i class="fa-solid fa-hospital"></i>
+          </div>
+          <span class="font-monospace small text-muted">02</span>
+        </div>
+        <div class="sc-meta-line mb-1">
+          <span style="color: var(--cat-hospital); font-weight: 600;">Healthcare &amp; Casualty</span>
+        </div>
+        <h4 class="h5 fw-bold mb-2" data-i18n="hospital_services">Hospital Services</h4>
+        <p class="text-secondary small mb-3">
+          Provides verified healthcare data, 24/7 emergency departments, trauma centers, blood bank availability, OPD hours, and contact desk grievance redressal.
+        </p>
+
+        <h6 class="small fw-bold text-dark mt-1 mb-2">Key Service Capabilities</h6>
+        <ul class="service-features-list flex-grow-1">
+          <li><i class="fa-solid fa-check text-danger"></i> Verified 24/7 Trauma and ICU emergency care</li>
+          <li><i class="fa-solid fa-check text-danger"></i> Hospital department locator &amp; OPD timings</li>
+          <li><i class="fa-solid fa-check text-danger"></i> Instant direct contact with casualty desks</li>
+          <li><i class="fa-solid fa-check text-danger"></i> Outdated hospital data and grievance reporting</li>
+        </ul>
+
+        <div class="mt-4 pt-3 border-top d-grid gap-2">
+          <a href="/hospitals" class="btn btn-outline-danger fw-semibold">
+            Open Hospital Directory &rarr;
+          </a>
+          <% if (!is_authority) { %>
+          <a href="/report?category=Hospital+Services" class="btn btn-link btn-sm text-danger text-decoration-none fw-semibold">
+            Report Hospital Info Issue
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service 3: Road Management -->
+    <div class="col-lg-4">
+      <div class="service-card card-road p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="card-icon-wrapper mb-0">
+            <i class="fa-solid fa-road"></i>
+          </div>
+          <span class="font-monospace small text-muted">03</span>
+        </div>
+        <div class="sc-meta-line mb-1">
+          <span style="color: var(--cat-road); font-weight: 600;">Roadways &amp; Safety</span>
+        </div>
+        <h4 class="h5 fw-bold mb-2" data-i18n="road_mgmt">Road Management</h4>
+        <p class="text-secondary small mb-3">
+          Monitors road surface quality, pothole hot-spots, maintenance schedules, traffic diversions, street light functionality, and storm water drain grates.
+        </p>
+
+        <h6 class="small fw-bold text-dark mt-1 mb-2">Key Service Capabilities</h6>
+        <ul class="service-features-list flex-grow-1">
+          <li><i class="fa-solid fa-check text-warning"></i> Live arterial road condition monitoring</li>
+          <li><i class="fa-solid fa-check text-warning"></i> Pothole &amp; damaged road geotagged reporting</li>
+          <li><i class="fa-solid fa-check text-warning"></i> Night road resurfacing and closure notices</li>
+          <li><i class="fa-solid fa-check text-warning"></i> Fast-track 48h emergency pothole patching</li>
+        </ul>
+
+        <div class="mt-4 pt-3 border-top d-grid gap-2">
+          <a href="/roads" class="btn btn-outline-warning text-dark fw-semibold">
+            Open Road Portal &rarr;
+          </a>
+          <% if (!is_authority) { %>
+          <a href="/report?category=Road+Management" class="btn btn-link btn-sm text-dark text-decoration-none fw-semibold">
+            Report Road Problem
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/gemini-grounding.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.SmartCityGrounding) {
+    window.SmartCityGrounding.initServiceFinderWidget('services-smart-finder');
+  }
+});
+</script>
+
+<%- include('partials/footer') %>

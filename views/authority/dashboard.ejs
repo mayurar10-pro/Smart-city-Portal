@@ -1,0 +1,300 @@
+<%- include('../partials/header', { pageTitle: 'Municipal Admin Dashboard – SmartCity Connect' }) %>
+<%- include('../partials/admin_shell_start', {
+  adminActive: 'dashboard',
+  adminBreadcrumb: 'Overview & Metrics',
+  adminHeading: 'Municipal Governance Dashboard',
+  adminActionHref: '/authority/complaints',
+  adminActionIcon: 'fa-list-check',
+  adminActionLabel: 'Manage All Complaints (' + stats.total + ')'
+}) %>
+
+  <!-- Primary KPI Summary Strip -->
+  <div class="row g-3 mb-3">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number text-primary"><%= stats.total %></div>
+        <div class="stat-label">Total Complaints</div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number"><%= stats.citizen_count || 0 %></div>
+        <div class="stat-label">Registered Citizens</div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number" style="color: var(--cat-waste);"><%= stats.waste_count %></div>
+        <div class="stat-label">Waste Reports</div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number" style="color: var(--cat-hospital);"><%= stats.hospital_count %></div>
+        <div class="stat-label">Hospital Reports</div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-sm-12">
+      <div class="stat-card h-100">
+        <div class="stat-number" style="color: var(--cat-road);"><%= stats.road_count %></div>
+        <div class="stat-label">Road Reports</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Stage Pipeline Counts (Clickable Filters) -->
+  <div class="row g-2 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/authority/complaints?status=Submitted" class="card p-3 text-decoration-none h-100 sc-hover-lift">
+        <div class="font-display fs-4 fw-bold tabular-nums text-secondary"><%= stats.status_breakdown['Submitted'] || 0 %></div>
+        <div class="small fw-semibold text-muted">Submitted</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/authority/complaints?status=Under+Review" class="card p-3 text-decoration-none h-100 sc-hover-lift">
+        <div class="font-display fs-4 fw-bold tabular-nums" style="color: var(--cat-road);"><%= stats.status_breakdown['Under Review'] || 0 %></div>
+        <div class="small fw-semibold text-dark">Under Review</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/authority/complaints?status=Assigned" class="card p-3 text-decoration-none h-100 sc-hover-lift">
+        <div class="font-display fs-4 fw-bold tabular-nums text-primary"><%= stats.status_breakdown['Assigned'] || 0 %></div>
+        <div class="small fw-semibold text-dark">Assigned</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/authority/complaints?status=In+Progress" class="card p-3 text-decoration-none h-100 sc-hover-lift">
+        <div class="font-display fs-4 fw-bold tabular-nums" style="color: #5b21b6;"><%= stats.status_breakdown['In Progress'] || 0 %></div>
+        <div class="small fw-semibold text-dark">In Progress</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/authority/complaints?status=Resolved" class="card p-3 text-decoration-none h-100 sc-hover-lift">
+        <div class="font-display fs-4 fw-bold tabular-nums text-success"><%= stats.status_breakdown['Resolved'] || 0 %></div>
+        <div class="small fw-semibold text-dark">Resolved</div>
+      </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="/authority/complaints?status=Rejected" class="card p-3 text-decoration-none h-100 sc-hover-lift">
+        <div class="font-display fs-4 fw-bold tabular-nums text-danger"><%= stats.status_breakdown['Rejected'] || 0 %></div>
+        <div class="small fw-semibold text-dark">Rejected</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Analytics Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark">Complaints by Service Portfolio</h6>
+          <span class="small text-muted">Distribution</span>
+        </div>
+        <div class="card-body p-4 d-flex justify-content-center align-items-center">
+          <div style="max-width: 340px; width: 100%;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark">Complaints Status Pipeline</h6>
+          <span class="small text-muted">Lifecycle Counts</span>
+        </div>
+        <div class="card-body p-4">
+          <canvas id="statusChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Complaints Queue -->
+  <div class="card">
+    <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h6 class="fw-bold mb-0 text-dark">Citizen Complaints Queue &amp; Progress Control</h6>
+        <small class="text-muted">Update status to Under Review, Assigned, In Progress, or Resolved and send an official reply.</small>
+      </div>
+      <a href="/authority/complaints" class="btn btn-sm btn-outline-secondary text-nowrap">
+        Open Full Filterable Queue &rarr;
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>Portfolio</th>
+            <th>Issue &amp; Citizen</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (recent_complaints.length > 0) { %>
+            <% recent_complaints.forEach(function(cmp) { %>
+            <tr>
+              <td>
+                <div class="font-monospace fw-semibold small text-dark"><%= cmp.tracking_id %></div>
+                <div class="font-monospace text-muted" style="font-size:0.74rem;"><%= formatDate(cmp.created_at, 'YYYY-MM-DD HH:mm') %></div>
+              </td>
+              <td>
+                <span class="small fw-semibold text-dark"><%= cmp.category %></span>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark text-truncate" style="max-width: 260px;"><%= cmp.title %></div>
+                <div class="sc-meta-line">
+                  <span><%= cmp.author.name %></span>
+                  <span class="sc-meta-sep">&middot;</span>
+                  <span class="font-monospace"><%= cmp.author.email %></span>
+                </div>
+                <% if (cmp.latestResponse && cmp.latestResponse.notes) { %>
+                <div class="small text-primary mt-1 text-truncate" style="max-width: 280px;" title="<%= cmp.latestResponse.notes %>">
+                  <i class="fa-solid fa-reply me-1"></i> <%= cmp.latestResponse.notes %>
+                </div>
+                <% } %>
+              </td>
+              <td>
+                <div class="small text-dark text-truncate" style="max-width: 200px;"><%= cmp.readable_address %></div>
+                <% if (cmp.location_accuracy !== null) { %>
+                <div class="font-monospace text-muted" style="font-size: 0.72rem;">&plusmn;<%= Math.round(cmp.location_accuracy) %>m GPS</div>
+                <% } %>
+              </td>
+              <td>
+                <span class="status-badge <%= cmp.status === 'Submitted' ? 'status-submitted' : (cmp.status === 'Under Review' ? 'status-under-review' : (cmp.status === 'Assigned' ? 'status-assigned' : (cmp.status === 'In Progress' ? 'status-in-progress' : (cmp.status === 'Resolved' ? 'status-resolved' : 'status-rejected')))) %>">
+                  <i class="fa-solid <%= cmp.status === 'Resolved' ? 'fa-circle-check' : (cmp.status === 'Rejected' ? 'fa-circle-xmark' : 'fa-circle-dot') %>"></i>
+                  <%= cmp.status %>
+                </span>
+              </td>
+              <td class="text-end">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary text-nowrap"
+                  data-bs-toggle="modal"
+                  data-bs-target="#dashUpdateModal<%= cmp.complaint_id %>">
+                  Update Progress
+                </button>
+              </td>
+            </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">No citizen complaints registered yet.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<!-- Dashboard Quick Update Modals -->
+<% recent_complaints.forEach(function(cmp) { %>
+<div class="modal fade" id="dashUpdateModal<%= cmp.complaint_id %>" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form action="/authority/complaint/update/<%= cmp.complaint_id %>" method="POST">
+        <input type="hidden" name="redirect_to" value="/authority/dashboard">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">Update Progress &amp; Respond (<span class="font-monospace"><%= cmp.tracking_id %></span>)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Complaint Summary</label>
+              <input type="text" class="form-control bg-light" value="<%= cmp.title %>" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Progress Status *</label>
+              <select name="status" class="form-select" required onchange="toggleDashReject(this, '<%= cmp.complaint_id %>')">
+                <option value="Submitted" <%= cmp.status === 'Submitted' ? 'selected' : '' %>>Submitted</option>
+                <option value="Under Review" <%= cmp.status === 'Under Review' ? 'selected' : '' %>>Under Review</option>
+                <option value="Assigned" <%= cmp.status === 'Assigned' ? 'selected' : '' %>>Assigned</option>
+                <option value="In Progress" <%= cmp.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+                <option value="Resolved" <%= cmp.status === 'Resolved' ? 'selected' : '' %>>Resolved</option>
+                <option value="Rejected" <%= cmp.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Admin Response to Citizen (Shown in Citizen Dashboard)</label>
+              <textarea name="notes" rows="3" class="form-control" placeholder="Write your official response, assigned team/officer details, or resolution progress for the citizen..."></textarea>
+            </div>
+            <div class="col-12" id="dashRejectionBox<%= cmp.complaint_id %>" style="display: <%= cmp.status === 'Rejected' ? 'block' : 'none' %>;">
+              <label class="form-label fw-semibold small text-danger">Rejection Reason (Required if Rejected) *</label>
+              <textarea name="rejection_reason" rows="2" class="form-control border-danger" placeholder="Reason for rejecting this complaint..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            Save Progress &amp; Notify Citizen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<% }); %>
+
+<script>
+function toggleDashReject(selectElem, id) {
+  const box = document.getElementById('dashRejectionBox' + id);
+  if (box) {
+    box.style.display = selectElem.value === 'Rejected' ? 'block' : 'none';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const catCtx = document.getElementById('categoryChart').getContext('2d');
+  new Chart(catCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Waste Management', 'Hospital Services', 'Road Management'],
+      datasets: [{
+        data: [<%= stats.waste_count %>, <%= stats.hospital_count %>, <%= stats.road_count %>],
+        backgroundColor: ['#047857', '#b91c1c', '#b45309'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  const statCtx = document.getElementById('statusChart').getContext('2d');
+  new Chart(statCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Rejected'],
+      datasets: [{
+        label: 'Grievance Count',
+        data: [
+          <%= stats.status_breakdown['Submitted'] || 0 %>,
+          <%= stats.status_breakdown['Under Review'] || 0 %>,
+          <%= stats.status_breakdown['Assigned'] || 0 %>,
+          <%= stats.status_breakdown['In Progress'] || 0 %>,
+          <%= stats.status_breakdown['Resolved'] || 0 %>,
+          <%= stats.status_breakdown['Rejected'] || 0 %>
+        ],
+        backgroundColor: ['#64748b', '#b45309', '#1d4ed8', '#5b21b6', '#047857', '#b91c1c'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+});
+</script>
+
+<%- include('../partials/admin_shell_end') %>
+<%- include('../partials/footer') %>

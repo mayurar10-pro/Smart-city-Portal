@@ -1,0 +1,43 @@
+<%- include('partials/header', { pageTitle: 'Citizen Onboarding – SmartCity Connect' }) %>
+
+<div class="container py-5 my-lg-3">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card overflow-hidden shadow-sm">
+        <div class="p-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
+          <div class="small text-white-50 mb-1">Citizen Registration</div>
+          <h4 class="fw-bold mb-1" data-i18n="register">Create Citizen Account</h4>
+          <p class="small text-white-50 mb-0">One-click Google Sign-In sets up your SmartCity Connect citizen profile automatically.</p>
+        </div>
+
+        <div class="card-body p-4 p-md-5 bg-white">
+          <div id="google-auth-error" class="alert alert-danger d-none small mb-3" role="alert"></div>
+
+          <div class="d-grid mb-4">
+            <button
+              type="button"
+              class="btn btn-primary py-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
+              data-google-signin
+              data-portal="citizen"
+              data-next="<%= typeof nextUrl !== 'undefined' && nextUrl ? nextUrl : '/citizen/dashboard' %>">
+              <i class="fa-brands fa-google fs-5"></i>
+              <span>Sign Up / Sign In with Google</span>
+            </button>
+          </div>
+
+          <ul class="list-unstyled small text-secondary mb-4">
+            <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Report waste, hospital, and road issues with GPS</li>
+            <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Track municipal progress and admin responses live</li>
+            <li><i class="fa-solid fa-check text-success me-2"></i> Manage optional mobile contact details in your dashboard</li>
+          </ul>
+
+          <div class="text-center small text-muted pt-3 border-top">
+            Already registered? <a href="/login" class="text-primary fw-semibold text-decoration-none">Go to Citizen Sign In &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

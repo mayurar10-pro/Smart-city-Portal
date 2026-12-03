@@ -1,0 +1,248 @@
+<%- include('partials/header', { pageTitle: 'My Citizen Dashboard – SmartCity Connect' }) %>
+
+<!-- Citizen Workspace Header -->
+<div class="sc-page-banner">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <div class="sc-meta-line text-white-50 mb-1">
+        <span>Citizen Portal</span>
+        <span class="sc-meta-sep">&middot;</span>
+        <span>Verified Google Account</span>
+        <span class="sc-meta-sep">&middot;</span>
+        <span class="font-monospace">ID #<%= current_user.user_id %></span>
+      </div>
+      <h1 class="h3 fw-bold mb-1 text-white">Welcome, <%= current_user.name %></h1>
+      <div class="sc-meta-line text-white-50">
+        <span><%= current_user.email %></span>
+        <% if (current_user.mobile_number) { %>
+        <span class="sc-meta-sep">&middot;</span>
+        <span class="font-monospace">+91 <%= current_user.mobile_number %></span>
+        <% } %>
+      </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/report" class="btn btn-primary px-4 py-2 text-nowrap">
+        <i class="fa-solid fa-plus me-1"></i> Report Civic Problem
+      </a>
+      <a href="/logout" class="btn btn-outline-light px-3 py-2 text-nowrap">
+        Sign Out
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- Citizen Tabular KPI Strip -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number"><%= stats.total %></div>
+        <div class="stat-label">My Total Reports</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number" style="color: var(--cat-road);"><%= stats.under_review + stats.submitted %></div>
+        <div class="stat-label">Submitted &amp; Under Review</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number text-primary"><%= stats.in_progress + stats.assigned %></div>
+        <div class="stat-label">Assigned &amp; In Progress</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-card h-100">
+        <div class="stat-number text-success"><%= stats.resolved %></div>
+        <div class="stat-label">Resolved Successfully</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Citizen Complaints Ledger -->
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h5 class="h6 fw-bold mb-0 text-dark">My Registered Grievances (<span class="font-monospace"><%= complaints.length %></span>)</h5>
+            <small class="text-muted">Live status updates and official municipal responses</small>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/citizen/dashboard" class="btn btn-sm btn-outline-secondary" title="Refresh status &amp; admin responses">
+              <i class="fa-solid fa-rotate me-1"></i> Refresh
+            </a>
+            <a href="/report" class="btn btn-sm btn-primary">
+              <i class="fa-solid fa-plus me-1"></i> New Complaint
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Tracking ID</th>
+                  <th>Issue &amp; Admin Response</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (complaints.length > 0) { %>
+                  <% complaints.forEach(function(cmp) { %>
+                  <tr>
+                    <td>
+                      <div class="font-monospace fw-semibold small text-dark"><%= cmp.tracking_id %></div>
+                      <div class="sc-meta-line mt-1">
+                        <span><%= cmp.category %></span>
+                      </div>
+                      <div class="font-monospace text-muted" style="font-size: 0.74rem;"><%= formatDate(cmp.created_at, 'YYYY-MM-DD') %></div>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-start gap-3">
+                        <% if (cmp.image_path) { %>
+                        <img src="/uploads/<%= cmp.image_path %>" alt="Issue evidence" referrerpolicy="no-referrer" class="rounded border flex-shrink-0" style="width: 48px; height: 48px; object-fit: cover;">
+                        <% } %>
+                        <div class="min-w-0">
+                          <div class="fw-semibold text-dark"><%= cmp.title %></div>
+                          <div class="small text-muted mb-1"><%= cmp.readable_address %></div>
+                          <% if (cmp.latest_response) { %>
+                          <div class="mt-2 p-2 rounded border bg-light small">
+                            <div class="fw-semibold text-primary mb-1">
+                              Admin Response &middot; <span class="text-muted fw-normal"><%= cmp.latest_response.updated_by %></span>
+                            </div>
+                            <div class="text-dark"><%= cmp.latest_response.notes || ('Status updated to ' + cmp.latest_response.new_status) %></div>
+                            <div class="font-monospace text-muted mt-1" style="font-size: 0.72rem;"><%= formatDate(cmp.latest_response.updated_at, 'DD MMM YYYY, HH:mm') %></div>
+                          </div>
+                          <% } else { %>
+                          <div class="small text-muted fst-italic">Awaiting Municipal Admin review</div>
+                          <% } %>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="status-badge <%= cmp.status === 'Submitted' ? 'status-submitted' : (cmp.status === 'Under Review' ? 'status-under-review' : (cmp.status === 'Assigned' ? 'status-assigned' : (cmp.status === 'In Progress' ? 'status-in-progress' : (cmp.status === 'Resolved' ? 'status-resolved' : 'status-rejected')))) %>">
+                        <i class="fa-solid <%= cmp.status === 'Resolved' ? 'fa-circle-check' : (cmp.status === 'Rejected' ? 'fa-circle-xmark' : 'fa-circle-dot') %>"></i>
+                        <%= cmp.status %>
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <a href="/track/<%= cmp.tracking_id %>" class="btn btn-sm btn-outline-primary text-nowrap">
+                        Track &rarr;
+                      </a>
+                    </td>
+                  </tr>
+                  <% }); %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                      <div class="fw-semibold text-dark mb-1">No complaints submitted yet</div>
+                      <p class="small text-muted mb-3">Report a waste, healthcare, or road infrastructure issue to start tracking municipal resolution.</p>
+                      <a href="/report" class="btn btn-sm btn-primary">Report an Issue</a>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Municipal Announcements, Notifications & Profile -->
+    <div class="col-lg-4">
+      <!-- Official Municipal Announcements -->
+      <div class="card mb-4">
+        <div class="card-header py-3 px-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="fa-solid fa-bullhorn text-primary me-2"></i> Municipal Announcements
+          </h6>
+          <a href="/announcements" class="small fw-semibold text-primary text-decoration-none">
+            View All &rarr;
+          </a>
+        </div>
+        <div class="card-body p-3" style="max-height: 310px; overflow-y: auto;">
+          <% if (typeof announcements !== 'undefined' && announcements && announcements.length > 0) { %>
+            <div class="d-flex flex-column gap-3">
+              <% announcements.forEach(function(ann, idx) { %>
+              <div class="<%= idx < announcements.length - 1 ? 'pb-3 border-bottom' : '' %>">
+                <div class="sc-meta-line mb-1">
+                  <span class="fw-semibold text-dark"><%= ann.category %></span>
+                  <span class="sc-meta-sep">&middot;</span>
+                  <span><%= ann.affected_area || 'Citywide' %></span>
+                  <span class="sc-meta-sep">&middot;</span>
+                  <span class="font-monospace"><%= formatDate(ann.created_at, 'DD MMM YYYY') %></span>
+                </div>
+                <div class="fw-semibold small text-dark mb-1"><%= ann.title %></div>
+                <p class="small text-secondary mb-0" style="font-size: 0.82rem;"><%= ann.description %></p>
+              </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="text-muted small mb-0 text-center py-3">No municipal announcements published yet.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Admin Responses & Alerts -->
+      <div class="card mb-4">
+        <div class="card-header py-3 px-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-bell text-primary me-2"></i> Alerts &amp; Updates</h6>
+          <span class="small font-monospace fw-semibold text-primary"><%= unread_count %> Unread</span>
+        </div>
+        <div class="card-body p-3" style="max-height: 270px; overflow-y: auto;">
+          <% if (notifications.length > 0) { %>
+            <div class="d-flex flex-column gap-2">
+              <% notifications.forEach(function(notif) { %>
+              <div class="p-2 rounded border <%= !notif.is_read ? 'bg-light' : 'bg-white' %>">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="font-monospace text-muted" style="font-size: 0.72rem;"><%= formatDate(notif.created_at, 'DD MMM, HH:mm') %></span>
+                  <% if (!notif.is_read) { %>
+                  <form action="/citizen/notification/<%= notif.notification_id %>/read" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-primary text-decoration-none" title="Mark as read">
+                      <i class="fa-solid fa-check"></i> Mark read
+                    </button>
+                  </form>
+                  <% } %>
+                </div>
+                <p class="small text-secondary mb-0"><%= notif.message %></p>
+              </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="text-muted small mb-0 text-center py-3">No new notifications.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Profile Management -->
+      <div class="card">
+        <div class="card-header py-3 px-3">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-user-gear text-secondary me-2"></i> Citizen Profile Settings</h6>
+        </div>
+        <div class="card-body p-3">
+          <form action="/citizen/profile/update" method="POST">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Full Name</label>
+              <input type="text" name="name" class="form-control form-control-sm" value="<%= current_user.name %>" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Google Email</label>
+              <input type="email" class="form-control form-control-sm bg-light" value="<%= current_user.email %>" disabled>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Mobile Number (Optional, 10 digits)</label>
+              <input type="tel" name="mobile_number" class="form-control form-control-sm font-monospace" pattern="[0-9]{10}" placeholder="9876543210" value="<%= current_user.mobile_number || '' %>">
+            </div>
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Save Profile Updates</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
